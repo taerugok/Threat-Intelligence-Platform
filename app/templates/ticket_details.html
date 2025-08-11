@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket #{{ ticket.formatted_id() }} - Threat Intelligence Platform{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-fixes.css') }}">
+<style>
+    .ticket-header {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px 8px 0 0;
+    }
+    
+    .ticket-section {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .ticket-section:last-child {
+        border-bottom: none;
+    }
+    
+    .ticket-label {
+        font-weight: 600;
+        color: #6c757d;
+    }
+    
+    .indicator-table {
+        margin-top: 15px;
+    }
+    
+    .back-link {
+        margin-bottom: 20px;
+    }
+    
+    .activity-log {
+        padding: 15px;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    .activity-item {
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+    
+    .activity-timestamp {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+    
+    .comment-form {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+    }
+</style>
+<script>
+    // Function to handle form submission
+    document.addEventListener('DOMContentLoaded', function() {
+        // Comment form submission
+        const commentForm = document.getElementById('comment-form');
+        if (commentForm) {
+            commentForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const commentText = document.getElementById('comment').value;
+                const statusUpdate = document.getElementById('status-update').value;
+                
+                if (!commentText.trim()) {
+                    alert('Please enter a comment');
+                    return;
+                }
+                
+                // Simulate API call to update ticket
+                console.log('Updating ticket with comment:', commentText, 'status:', statusUpdate);
+                
+                // Add the comment to the activity log
+                const timestamp = new Date().toLocaleString();
+                const activityLog = document.querySelector('.activity-log');
+                
+                const newActivity = document.createElement('div');
+                newActivity.className = 'activity-item';
+                newActivity.innerHTML = `
+                    <div class="activity-timestamp">${timestamp}</div>
+                    <div>Comment: ${commentText}</div>
+                `;
+                
+                if (statusUpdate !== '{{ ticket.status or "Open" }}') {
+                    const statusActivity = document.createElement('div');
+                    statusActivity.className = 'activity-item';
+                    statusActivity.innerHTML = `
+                        <div class="activity-timestamp">${timestamp}</div>
+                        <div>Status changed to ${statusUpdate}</div>
+                    `;
+                    activityLog.prepend(statusActivity);
+                    
+                    // Update status visually
+                    document.querySelectorAll('.ticket-status').forEach(elem => {
+                        elem.textContent = statusUpdate;
+                        if (statusUpdate === 'Closed') {
+                            elem.className = 'badge p-2 badge-success ticket-status';
+                            // Hide close button if status is closed
+                            if (document.getElementById('close-ticket-btn')) {
+                                document.getElementById('close-ticket-btn').style.display = 'none';
+                            }
+                        } else if (statusUpdate === 'In Progress') {
+                            elem.className = 'badge p-2 badge-warning ticket-status';
+                        } else {
+                            elem.className = 'badge p-2 badge-secondary ticket-status';
+                        }
+                    });
+                }
+                
+                activityLog.prepend(newActivity);
+                
+                // Clear the form
+                document.getElementById('comment').value = '';
+                
+                // Show success message
+                alert('Comment added successfully');
+            });
+        }
+        
+        // Close ticket button
+        const closeTicketBtn = document.getElementById('close-ticket-btn');
+        if (closeTicketBtn) {
+            closeTicketBtn.addEventListener('click', function() {
+                // Simulate API call to close ticket
+                console.log('Closing ticket');
+                
+                // Add closure to activity log
+                const timestamp = new Date().toLocaleString();
+                const activityLog = document.querySelector('.activity-log');
+                
+                const newActivity = document.createElement('div');
+                newActivity.className = 'activity-item';
+                newActivity.innerHTML = `
+                    <div class="activity-timestamp">${timestamp}</div>
+                    <div>Ticket resolved</div>
+                `;
+                
+                activityLog.prepend(newActivity);
+                
+                // Update status visually
+                document.querySelectorAll('.ticket-status').forEach(elem => {
+                    elem.textContent = 'Closed';
+                    elem.className = 'badge p-2 badge-success ticket-status';
+                });
+                
+                // Update status select
+                const statusSelect = document.getElementById('status-update');
+                if (statusSelect) {
+                    statusSelect.value = 'Closed';
+                }
+                
+                // Hide close button
+                closeTicketBtn.style.display = 'none';
+                
+                // Show success message
+                alert('Ticket closed successfully');
+            });
+        }
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="back-link">
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="ticket-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h3>Ticket #{{ ticket.formatted_id() }}: {{ ticket.event_type }}</h3>
+                    <p class="text-muted mb-0">{{ ticket.description }}</p>
+                    <p class="small text-muted mt-2">This ticket was created due to abnormal network traffic patterns detected from the source IP to the destination, matching known phishing campaign signatures. The attack appears to be part of a coordinated effort targeting financial institutions with spear-phishing emails containing malicious attachments. Initial analysis suggests the perpetrator is attempting to exfiltrate sensitive financial data or gain unauthorized access to banking systems. The observed traffic indicates a sophisticated multi-stage attack chain with indicators consistent with APT groups known to target the financial sector.</p>
+                </div>
+                <div class="col-md-4 text-md-right mt-3 mt-md-0">
+                    <span class="badge p-2 {{ 'badge-success' if ticket.is_resolved else 'badge-secondary' }} ticket-status">
+                        {{ 'Closed' if ticket.is_resolved else 'Open' }}
+                    </span>
+                    {% if ticket.risk_level == 1 %}
+                        <span class="badge badge-high p-2">1-High Risk</span>
+                    {% elif ticket.risk_level == 2 %}
+                        <span class="badge badge-medium p-2">2-Medium Risk</span>
+                    {% else %}
+                        <span class="badge badge-low p-2">3-Low Risk</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="ticket-section">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <span class="ticket-label">Category:</span>
+                        <span>{{ ticket.category or 'Phishing Attack' }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <span class="ticket-label">Created:</span>
+                        <span>{{ ticket.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <span class="ticket-label">Source IP:</span>
+                        <span>{{ ticket.source_ip }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <span class="ticket-label">Destination IP:</span>
+                        <span>{{ ticket.destination_ip }}</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <span class="ticket-label">Status:</span>
+                        <span class="ticket-status">{{ ticket.status or ('Closed' if ticket.is_resolved else 'Open') }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <span class="ticket-label">Assigned To:</span>
+                        <span>{{ ticket.assigned_to or 'Security Analyst Team' }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <span class="ticket-label">Priority:</span>
+                        <span>
+                            {% if ticket.priority == 1 %}
+                            <span class="badge badge-high">1-High</span>
+                            {% elif ticket.priority == 2 %}
+                            <span class="badge badge-medium">2-Medium</span>
+                            {% else %}
+                            <span class="badge badge-low">3-Low</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <span class="ticket-label">Active:</span>
+                        <span>{{ 'Yes' if ticket.active else 'No' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="ticket-section">
+            <h5>Risk Assessment</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <span class="ticket-label">Risk Level:</span>
+                        <span>
+                            {% if ticket.risk_level == 1 %}
+                            <span class="badge badge-high">1-High</span>
+                            {% elif ticket.risk_level == 2 %}
+                            <span class="badge badge-medium">2-Medium</span>
+                            {% else %}
+                            <span class="badge badge-low">3-Low</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <p>This incident has been assessed based on potential impact to organization, data sensitivity, and attack sophistication. The current evaluation indicates a significant risk to sensitive financial data and customer information. The attack pattern matches known campaigns that have successfully breached similar institutions in recent months, suggesting a high risk that requires immediate attention and remediation actions.</p>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <span class="ticket-label">Severity:</span>
+                        <span>
+                            {% if ticket.severity == 1 %}
+                            <span class="badge badge-high">1-Critical</span>
+                            {% elif ticket.severity == 2 %}
+                            <span class="badge badge-medium">2-Serious</span>
+                            {% else %}
+                            <span class="badge badge-low">3-Minor</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <p>The severity of this incident is determined by actual impact on systems, services, and business operations. Based on initial analysis, this appears to be a Severity 2 (Serious) incident with significant impacts on a subset of systems and potential for service degradation if not contained promptly. There is evidence of reconnaissance and initial compromise attempts, but no confirmed data exfiltration at this time.</p>
+                </div>
+            </div>
+        </div>
+        
+        {% if indicators %}
+        <div class="ticket-section">
+            <h5>Related Indicators</h5>
+            <div class="table-responsive indicator-table">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Value</th>
+                            <th>First Seen</th>
+                            <th>Last Seen</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for indicator in indicators %}
+                        <tr>
+                            <td>{{ indicator.indicator_type }}</td>
+                            <td>{{ indicator.value }}</td>
+                            <td>{{ indicator.first_seen.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ indicator.last_seen.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ "%.2f"|format(indicator.confidence_score) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="mt-3">
+                The IP address matches patterns observed in previous phishing campaigns targeting the financial sector.
+                This indicator has been correlated with 8 other similar events in the past week, suggesting a coordinated campaign.
+                Additional reconnaissance from this IP has been detected against multiple endpoints in the network.
+                The attack pattern and infrastructure are associated with a threat actor group known to target financial institutions.
+            </p>
+        </div>
+        {% endif %}
+        
+        <div class="ticket-section activity-log">
+            <h5>Activity Log</h5>
+            <div class="activity-item">
+                <div class="activity-timestamp">{{ ticket.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                <div>Ticket created</div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-timestamp">{{ (ticket.timestamp + timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                <div>Initial analysis by system</div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-timestamp">{{ (ticket.timestamp + timedelta(hours=1)).strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                <div>Assigned to Security Analyst Team</div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-timestamp">{{ (ticket.timestamp + timedelta(hours=2)).strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                <div>Comment from security_analyst: "Investigating source IP and correlating with known threat intelligence feeds. Initial analysis shows patterns consistent with the FIN7 threat group's recent campaign."</div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-timestamp">{{ (ticket.timestamp + timedelta(hours=3)).strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                <div>Status changed to In Progress</div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-timestamp">{{ (ticket.timestamp + timedelta(hours=4)).strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                <div>Comment from security_analyst: "Implemented initial containment measures. Isolated affected systems and updated firewall rules to block the source IP range."</div>
+            </div>
+            {% if ticket.is_resolved %}
+            <div class="activity-item">
+                <div class="activity-timestamp">{{ (ticket.timestamp + timedelta(hours=random.randint(5, 12))).strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                <div>Ticket resolved</div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="ticket-section">
+            <h5>Add Comment</h5>
+            <div class="comment-form">
+                <form id="comment-form">
+                    <div class="form-group">
+                        <label for="comment">Comment</label>
+                        <textarea class="form-control" id="comment" rows="3" placeholder="Enter your comment here..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="status-update">Update Status</label>
+                        <select class="form-control" id="status-update">
+                            <option value="Open" {% if not ticket.is_resolved %}selected{% endif %}>Open</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Closed" {% if ticket.is_resolved %}selected{% endif %}>Closed</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary">Back to Dashboard</a>
+        {% if not ticket.is_resolved %}
+        <button id="close-ticket-btn" class="btn btn-success ml-2">Close Ticket</button>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

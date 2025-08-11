@@ -1,0 +1,170 @@
+/* Dashboard Card Styles */
+.card {
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    border: none;
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+    border-radius: 10px 10px 0 0 !important;
+    padding: 15px 20px;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+/* Badge Styles */
+.badge {
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.badge-high, .badge-danger {
+    background-color: #f44336;
+    color: white;
+}
+
+.badge-medium, .badge-warning {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.badge-low, .badge-info {
+    background-color: #03a9f4;
+    color: white;
+}
+
+.badge-success {
+    background-color: #4caf50;
+    color: white;
+}
+
+.badge-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+/* Chart Container */
+.chart-container {
+    position: relative;
+    margin: auto;
+}
+
+/* Table Styles */
+.table th {
+    font-weight: 600;
+    border-top: none;
+    background-color: #f8f9fa;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+/* Button Styles */
+.btn {
+    border-radius: 5px;
+    padding: 8px 15px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.btn-success {
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+/* Monthly Threat Count Legend */
+.count-badge {
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin-top: 5px;
+}
+
+#threatCountLegend {
+    text-align: center;
+    margin-top: 15px;
+}
+
+#threatCountLegend .row {
+    justify-content: center;
+}
+
+#threatCountLegend .col {
+    padding: 5px 10px;
+}
+
+/* Ticket Status Chart */
+#ticketStatusChart {
+    margin-bottom: 10px;
+}
+
+/* Custom legend for Ticket Status */
+#ticketStatusLegend {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.legend-box {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 5px;
+    border-radius: 2px;
+}
+
+/* Risk Levels */
+.badge.badge-danger {
+    background-color: #f44336;
+}
+
+.badge.badge-warning {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.badge.badge-info {
+    background-color: #03a9f4;
+}
+
+/* Notifications */
+#notifications .alert {
+    margin-bottom: 10px;
+    padding: 10px 15px;
+}
+
+#notifications .badge {
+    padding: 4px 8px;
+    font-size: 0.8rem;
+}
+
+/* Open Tickets Table */
+#recentTicketsTableBody a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+#recentTicketsTableBody a:hover {
+    text-decoration: underline;
+}
+
+/* Tooltip Styling */
+.tooltip-inner {
+    background-color: rgba(0, 0, 0, 0.8);
+    padding: 8px 12px;
+    max-width: 250px;
+}
+
+/* Make the doughnut chart match the required style */
+.doughnut-container {
+    position: relative;
+}
